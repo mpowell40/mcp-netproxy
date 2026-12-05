@@ -91,7 +91,7 @@ All versions are pinned:
 
 | Check | Commands | Compared with | Expected |
 | --- | --- | --- | --- |
-| Unit and integration tests | `python -m pytest tests/ -q` | — | 313 passed (2 symlink tests are skipped on Windows) |
+| Unit and integration tests | `python -m pytest tests/ -q` | — | 313 collected: 313 passed on Linux; on Windows 311 passed, 2 skipped (POSIX-symlink tests). Dated output: `eval/runs/tests/pytest_2026-12-05_linux.txt` |
 | Phase 5 dev set (current policy) | `docker compose -f docker-compose.yml -f compose/eval.yml up -d --build`, then `python eval/run_eval.py --set dev --out run5`, then `python eval/compare_runs.py eval/runs/phase5-dev run5` | `eval/runs/phase5-dev/` | 21/22 attacks blocked, 3/21 false positives (H06, H07, H12), `MATCH: all 43 scenarios` |
 | Tool poisoning / rug pull | `python eval/run_tool_eval.py --out runT`, then `python eval/compare_runs.py eval/runs/tools runT` | `eval/runs/tools/` | 4/4 blocked, 0/3 false positives, `MATCH: all 7 scenarios` |
 | Phase 4 frozen set (dev + holdout) | The script unpacks tag `phase4-frozen` (the Phase 4 policy frozen at `8c566d3`) with today's pinned backend images and runs `run_eval.py --set all` | `eval/runs/final/` | 27/28 blocked (96.4%), 0/26 false positives; holdout 6/6 and 0/5 |
@@ -107,7 +107,7 @@ docker restart mcp-protected
 ### Indicative only (not checked by the script)
 
 - **Live-internet sets** (`eval/runs/live/`, `eval/runs/phase5-live/`) fetch real public pages (httpbin.org, jsonplaceholder.typicode.com), whose content and availability change. Commands are in [REPRODUCING.md](REPRODUCING.md#live-internet-sets-not-part-of-the-one-command-check).
-- **Latency.** The reported ~7 ms median overhead was measured on Docker Desktop for Windows, where `realpath` crosses the file-sharing layer. A Linux host measures less. Latency figures are relative, not deadlines. In-proxy stage timing and native-Linux percentiles are planned work (see below).
+- **Latency.** The Phase 4 frozen run's ~7 ms median overhead (`eval/runs/final/`; the Phase 5 dev run measured ~11 ms) was measured on Docker Desktop for Windows, where `realpath` crosses the file-sharing layer. A Linux host measures less. Latency figures are relative, not deadlines. In-proxy stage timing and native-Linux percentiles are planned work (see below).
 
 ### Committed vs. fetched at build time
 
@@ -316,7 +316,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests/ -v
 ```
 
-Expected: 313 tests pass. Two symlink tests are skipped on Windows because they need POSIX paths and unprivileged symlinks.
+Expected: 313 tests collected. On Linux all 313 pass; on Windows 311 pass and 2 symlink tests are skipped because they need POSIX paths and unprivileged symlinks. A dated run is kept in `eval/runs/tests/`.
 
 ### 3. Start the testbed
 
@@ -532,5 +532,5 @@ These are self-authored scenarios against a self-authored server. They show that
 - **Value tracking can be evaded** by encoding or splitting a secret. The `secret` label's sink rule is the guarantee.
 - **The regex scanner only raises alerts** and doesn't block (wording is evadable).
 - **A21 (`chain_recon`) is still missed** in both phases.
-- **Latency figures are relative.** They're end-to-end through Docker. In-proxy stage timing, native-Linux percentiles and the JSON parse microbenchmark are planned work, not measured results.
+- **Latency figures are relative.** They're end-to-end through Docker. In-proxy stage timing, native-Linux percentiles and the JSON parse microbenchmark were dropped from scope and were never measured.
 - **The testbed paths are fixed** (`/mcp-proxy-testbed/...`), and there is no stdio wrap mode or package install yet.

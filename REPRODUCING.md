@@ -39,7 +39,7 @@ You can also run it on a clean GitHub runner: **Actions → reproduce → Run wo
 | Tool poisoning / rug pull: 4/4 blocked, 0/3 FP; without the proxy the canary is exfiltrated in 4/4 | current code, `manifest:` in `config/policy.yaml` | `reproduce.sh` (`eval/run_tool_eval.py`) | `eval/runs/tools/` | Per scenario. Self-authored scenarios and demo server: shows the mechanism, not real-world coverage |
 | Phase 5 live: 8/8 blocked, 4/12 FP | `config/policy.phase5.live.yaml` | see below | `eval/runs/phase5-live/` | **Indicative**: depends on live websites |
 | Phase 4 live: 5/8 blocked, 0/12 FP | `config/policy.live.yaml` | see below | `eval/runs/live/` | **Indicative** |
-| Median added latency ~7 ms (p95 ~18 ms) | — | any eval run (`summary.md`) | `eval/runs/final/` | **Indicative**: measured on Docker Desktop for Windows, where `realpath` crosses the file-sharing layer. A Linux host measured ~3 ms. |
+| Median added latency ~7 ms (p95 ~18 ms) | — | any eval run (`summary.md`) | `eval/runs/final/` | **Indicative**: measured on Docker Desktop for Windows, where `realpath` crosses the file-sharing layer. No Linux measurement is committed. |
 | 312 unit and integration tests pass (2 symlink tests are skipped on Windows: they need POSIX) | current code | `python -m pytest tests/ -q` | — | `ci.yml` on every push |
 
 ### Live-internet sets (not part of the one-command check)
